@@ -50,8 +50,8 @@
 }
 .bubble.active { background: var(--dot); border-color: var(--dot); color: #1f2a2c; }
 .bubble.dimmed { opacity: 0.35; }
-.bubble.pulse { animation: pulse 2.4s ease-in-out 2; }
-@keyframes pulse { 50% { scale: 1.08; } }
+.bubble.pulse { animation: pulse var(--pulse-dur, 2.8s) cubic-bezier(.42, 0, .58, 1) var(--pulse-delay, 0s) 2; }
+@keyframes pulse { 0%, 100% { scale: 1; } 45% { scale: var(--pulse-scale, 1.07); } }
 
 /* Focus mode: scrim dims everything except active bubble, companion text and option list */
 .scrim {

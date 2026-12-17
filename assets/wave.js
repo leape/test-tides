@@ -315,10 +315,14 @@ function buildBubbles() {
     m.angle = -90 + i * step + jitter(m.id, step * 0.1);
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'bubble pulse';
+    b.className = motionLevel() === 'full' ? 'bubble pulse' : 'bubble';
     b.textContent = m.label;
     if (m.name) b.setAttribute('aria-label', m.name);
     b.style.setProperty('--dot', m.color);
+    // Irregular pulse per pill: own duration, delay and size, stable across reloads
+    b.style.setProperty('--pulse-dur', `${(2.8 + jitter(`${m.id}d`, 0.7)).toFixed(2)}s`);
+    b.style.setProperty('--pulse-delay', `${(0.8 + jitter(`${m.id}t`, 0.8)).toFixed(2)}s`);
+    b.style.setProperty('--pulse-scale', (1.065 + jitter(`${m.id}s`, 0.025)).toFixed(3));
     b.setAttribute('aria-expanded', 'false');
     const a = (m.angle * Math.PI) / 180;
     const x = 50 + (34 + jitter(`${m.id}x`, 2)) * Math.cos(a);
