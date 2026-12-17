@@ -27,6 +27,15 @@
       <label><input type="checkbox" id="local"> nur auf dem Gerät erkennen (falls angeboten)</label>
     </div>
 
+    <fieldset>
+      <legend>Variante für wiederholte Durchläufe</legend>
+      <label><input type="radio" name="mode" value="new" checked> A: jedes Mal neue Instanz</label><br>
+      <label><input type="radio" name="mode" value="reuse"> B: dieselbe Instanz wiederverwenden</label><br>
+      <label><input type="radio" name="mode" value="delay"> C: neue Instanz, 2 s Pause nach dem letzten Durchlauf</label><br>
+      <label><input type="radio" name="mode" value="continuous"> D: eine Instanz mit <code>continuous</code>, mehrere Sätze in einem Durchlauf</label>
+    </fieldset>
+    <p class="muted">Pro Variante: Seite neu laden, dann dreimal hintereinander aufnehmen und jedes Mal etwas sagen. Bei D einmal starten, drei Sätze mit Pausen sagen, dann Stopp.</p>
+
     <label for="transcript">Erkannter Text</label>
     <textarea id="transcript" aria-describedby="transcript-hint"></textarea>
     <p class="muted" id="transcript-hint">Zum Vergleich auch einmal die Diktierfunktion der Tastatur (Mikrofon-Taste) in diesem Feld testen.</p>

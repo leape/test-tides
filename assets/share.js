@@ -28,9 +28,13 @@ const LINES = [
 
 function buildPrompt(target) {
   let text = HEADER;
-  let day = new Date(Date.UTC(2026, 9, 1));
+  const firstDay = Date.UTC(2026, 9, 1);
+  const lastDay = Date.UTC(2026, 11, 15);
+  let day = new Date(firstDay);
   let i = 0;
   while (text.length < target - 20) {
+    // Wrap around inside the stated range so dates never exceed it.
+    if (day.getTime() > lastDay) day = new Date(firstDay);
     const date = day.toISOString().slice(0, 10);
     const hour = String(7 + (i % 14)).padStart(2, '0');
     text += `${date} ${hour}:${String((i * 7) % 60).padStart(2, '0')} | ${LINES[i % LINES.length]}\n`;

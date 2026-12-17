@@ -9,10 +9,27 @@ const transcript = document.getElementById('transcript');
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const WATCHDOG_MS = 5000;
+const DELAY_MS = 2000;
 
-let recognition = null;
+let recognition = null;      // current instance
+let reusable = null;         // instance for mode B
 let watchdog = null;
 let gotSignal = false;
+let attempt = 0;
+let lastEndAt = 0;
+let startedAt = 0;
+let running = false;
+
+const MODE_LABEL = {
+  new: 'A neue Instanz',
+  reuse: 'B Instanz wiederverwenden',
+  delay: 'C neue Instanz + 2 s Pause',
+  continuous: 'D continuous',
+};
+
+function mode() {
+  return document.querySelector('input[name="mode"]:checked').value;
+}
 
 async function detect() {
   if (!SR) {
@@ -49,74 +66,111 @@ function clearWatchdog() {
 function signal(event) {
   gotSignal = true;
   clearWatchdog();
-  log.info(`Ereignis: ${event}`);
+  log.info(`#${attempt} Ereignis: ${event}`);
 }
 
-function start() {
-  recognition = new SR();
-  recognition.lang = 'de-DE';
-  recognition.interimResults = true;
-  recognition.continuous = false;
-  if (localBox.checked && 'processLocally' in recognition) {
-    recognition.processLocally = true;
-    log.info('processLocally = true gesetzt');
-  }
+function setRunning(value) {
+  running = value;
+  startBtn.disabled = value;
+  stopBtn.disabled = !value;
+}
 
-  gotSignal = false;
-  const startedAt = performance.now();
-
-  recognition.onstart = () => log.info('Ereignis: start');
-  recognition.onaudiostart = () => signal('audiostart');
-  recognition.onsoundstart = () => signal('soundstart');
-  recognition.onspeechstart = () => signal('speechstart');
-  recognition.onnomatch = () => log.warn('Ereignis: nomatch');
-  recognition.onresult = (event) => {
+function wire(instance) {
+  instance.onstart = () => log.info(`#${attempt} Ereignis: start`);
+  instance.onaudiostart = () => signal('audiostart');
+  instance.onsoundstart = () => signal('soundstart');
+  instance.onspeechstart = () => signal('speechstart');
+  instance.onnomatch = () => log.warn(`#${attempt} Ereignis: nomatch`);
+  instance.onresult = (event) => {
     gotSignal = true;
     clearWatchdog();
     let text = '';
-    let final = false;
-    for (const result of event.results) {
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      const result = event.results[i];
       text += result[0].transcript;
-      final = final || result.isFinal;
+      if (result.isFinal) {
+        const ms = Math.round(performance.now() - startedAt);
+        log.ok(`#${attempt} Ergebnis (final, nach ${ms} ms): „${result[0].transcript.trim()}“`);
+      }
     }
     transcript.value = text;
-    if (final) {
-      const ms = Math.round(performance.now() - startedAt);
-      log.ok(`Ergebnis (final, nach ${ms} ms): „${text}“`);
-    }
   };
-  recognition.onerror = (event) => {
+  instance.onerror = (event) => {
     gotSignal = true;
     clearWatchdog();
-    log.err(`Fehler: ${event.error}${event.message ? ` (${event.message})` : ''}`);
+    log.err(`#${attempt} Fehler: ${event.error}${event.message ? ` (${event.message})` : ''}`);
   };
-  recognition.onend = () => {
+  instance.onend = () => {
     clearWatchdog();
-    log.info('Ereignis: end');
-    startBtn.disabled = false;
-    stopBtn.disabled = true;
+    lastEndAt = performance.now();
+    log.info(`#${attempt} Ereignis: end`);
+    setRunning(false);
   };
+}
 
+function create(continuous) {
+  const instance = new SR();
+  instance.lang = 'de-DE';
+  instance.interimResults = true;
+  instance.continuous = continuous;
+  if (localBox.checked && 'processLocally' in instance) {
+    instance.processLocally = true;
+    log.info('processLocally = true gesetzt');
+  }
+  wire(instance);
+  return instance;
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function start() {
+  if (running) return;
+  const m = mode();
+  attempt += 1;
+  setRunning(true);
+
+  if (m === 'reuse') {
+    reusable = reusable || create(false);
+    recognition = reusable;
+  } else if (m === 'continuous') {
+    recognition = create(true);
+  } else {
+    if (m === 'delay' && lastEndAt) {
+      const remaining = DELAY_MS - (performance.now() - lastEndAt);
+      if (remaining > 0) {
+        log.info(`#${attempt} warte ${Math.round(remaining)} ms`);
+        await wait(remaining);
+      }
+    }
+    recognition = create(false);
+  }
+
+  gotSignal = false;
+  startedAt = performance.now();
   watchdog = setTimeout(() => {
     if (!gotSignal) {
-      log.err(`Watchdog: ${WATCHDOG_MS / 1000} s ohne audiostart, Ergebnis oder Fehler → abgebrochen (API vorhanden, aber stumm?)`);
+      log.err(`#${attempt} Watchdog: ${WATCHDOG_MS / 1000} s ohne audiostart, Ergebnis oder Fehler → abgebrochen`);
       try { recognition.abort(); } catch { /* ignore */ }
     }
   }, WATCHDOG_MS);
 
   try {
     recognition.start();
-    startBtn.disabled = true;
-    stopBtn.disabled = false;
-    log.info('start() aufgerufen');
+    log.info(`#${attempt} start() aufgerufen (Variante ${MODE_LABEL[m]})`);
   } catch (error) {
     clearWatchdog();
-    log.err(`start() Ausnahme: ${error.name} ${error.message}`);
+    setRunning(false);
+    log.err(`#${attempt} start() Ausnahme: ${error.name} ${error.message}`);
   }
 }
 
 startBtn.addEventListener('click', start);
 stopBtn.addEventListener('click', () => recognition && recognition.stop());
+for (const radio of document.querySelectorAll('input[name="mode"]')) {
+  radio.addEventListener('change', () => log.info(`Variante gewechselt: ${MODE_LABEL[mode()]} (für saubere Messung Seite neu laden)`));
+}
 document.getElementById('copy').addEventListener('click', () =>
   copyReport('Spracheingabe', log, document.getElementById('fallback')));
 
