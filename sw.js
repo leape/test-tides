@@ -1,6 +1,6 @@
 // Minimal service worker: precache the shell, network first with cache fallback.
 // Own cache name so it never collides with the real Tides app on the same origin.
-const CACHE = 'test-tides-v5';
+const CACHE = 'test-tides-v6';
 const ASSETS = [
   './',
   'index.html',

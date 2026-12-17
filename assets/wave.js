@@ -47,18 +47,20 @@ const SLIDERS = [
 // ---------- Modules and their effect on the day state ----------
 // Effects: palette (optional), energy/unrest/dim deltas.
 const MODULES = [
-  { id: 'sleep', label: 'Schlaf', color: '#a9b3d6', question: 'Wie hast du geschlafen?', angle: -145, options: [
+  { id: 'sleep', label: 'Schlaf', color: '#a9b3d6', question: 'Wie hast du geschlafen?', angle: -130, options: [
     ['gut', { palette: 'calm', energy: 0.15 }], ['okay', {}], ['schlecht', { palette: 'tired', energy: -0.3 }],
     ['früh wach', { palette: 'tired', energy: -0.15 }], ['Nickerchen', { energy: 0.05 }] ] },
-  { id: 'mood', label: 'Stimmung', color: '#9fd1b8', question: 'Wie ist deine Stimmung?', angle: -35, options: [
+  { id: 'mood', label: 'Stimmung', color: '#9fd1b8', question: 'Wie ist deine Stimmung?', angle: -50, options: [
     ['gut', { palette: 'calm', energy: 0.1 }], ['ausgeglichen', { palette: 'calm' }], ['gedrückt', { palette: 'low', energy: -0.2, dim: 0.1 }],
     ['gereizt', { unrest: 0.3 }], ['angespannt', { unrest: 0.35, energy: -0.05 }] ] },
-  { id: 'energy', label: 'Energie', color: '#f2c08a', question: 'Wie viel Energie hast du?', angle: 25, options: [
+  { id: 'energy', label: 'Energie', color: '#f2c08a', question: 'Wie viel Energie hast du?', angle: 10, options: [
     ['voller Energie', { palette: 'bright', energy: 0.4 }], ['normal', {}], ['müde', { palette: 'tired', energy: -0.25 }],
     ['erschöpft', { palette: 'tired', energy: -0.4, dim: 0.05 }] ] },
-  { id: 'pain', label: 'Schmerzen', color: '#d8b9a8', question: 'Was tut weh?', angle: 155, options: [
+  { id: 'pain', label: 'Schmerzen', color: '#d8b9a8', question: 'Was tut weh?', angle: 170, options: [
     ['Kopf', { dim: 0.15 }], ['Nacken', { dim: 0.1, unrest: 0.05 }], ['Rücken', { dim: 0.12 }], ['Bauch', { dim: 0.12 }] ] },
-  { id: 'move', label: 'Bewegung', color: '#b9d39a', question: 'Hast du dich bewegt?', angle: 90, options: [
+  { id: 'digest', label: 'Verdauung', name: 'Verdauung & Ernährung', color: '#e3cf9a', question: 'Wie geht\'s deinem Bauch?', angle: 130, options: [
+    ['gut', { palette: 'calm' }], ['Blähungen', { dim: 0.08 }], ['Übelkeit', { dim: 0.12 }], ['Verstopfung', { dim: 0.06 }], ['Durchfall', { dim: 0.1 }] ] },
+  { id: 'move', label: 'Bewegung', color: '#b9d39a', question: 'Hast du dich bewegt?', angle: 50, options: [
     ['Spaziergang', { palette: 'calm', energy: 0.15 }], ['Sport', { palette: 'bright', energy: 0.3 }], ['Ruhetag', { energy: -0.05 }] ] },
 ];
 
@@ -304,8 +306,13 @@ function buildBubbles() {
     b.type = 'button';
     b.className = 'bubble pulse';
     b.textContent = m.label;
+    if (m.name) b.setAttribute('aria-label', m.name);
+    b.style.setProperty('--dot', m.color);
     b.setAttribute('aria-expanded', 'false');
-    const [x, y] = polar(m.angle, 41);
+    // Pills sit on an ellipse: narrower horizontally so wide labels stay inside the stage
+    const a = (m.angle * Math.PI) / 180;
+    const x = 50 + 33 * Math.cos(a);
+    const y = 50 + 44 * Math.sin(a);
     b.style.left = `${x}%`; b.style.top = `${y}%`;
     b.addEventListener('click', (e) => { e.stopPropagation(); toggleModule(m); });
     bubblesEl.append(b);
