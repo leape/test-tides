@@ -16,10 +16,10 @@ const PALETTES = {
 
 // ---------- Tunable base values (sliders) ----------
 const DEFAULTS = {
-  speedBase: 0.35,     // motion speed at low energy
-  speedRange: 0.9,     // added speed at full energy
-  ampBase: 0.04,       // wave amplitude at low energy
-  ampRange: 0.1,       // added amplitude at full energy
+  speedBase: 0.9,      // motion speed at low energy
+  speedRange: 1.6,     // added speed at full energy
+  ampBase: 0.06,       // wave amplitude at low energy
+  ampRange: 0.12,      // added amplitude at full energy
   unrestScale: 1,      // how strongly stress roughens the edge
   dimScale: 1,         // how strongly pain/low mood mutes colours
   layers: 3,           // halo layers around the core
@@ -30,8 +30,8 @@ const DEFAULTS = {
   transitionMs: 1200,  // mood transition time
 };
 const SLIDERS = [
-  ['speedBase', 'Grundtempo', 0, 1.5, 0.01],
-  ['speedRange', 'Tempo durch Energie', 0, 2, 0.01],
+  ['speedBase', 'Grundtempo', 0, 3, 0.05],
+  ['speedRange', 'Tempo durch Energie', 0, 4, 0.05],
   ['ampBase', 'Grundausschlag', 0, 0.2, 0.005],
   ['ampRange', 'Ausschlag durch Energie', 0, 0.25, 0.005],
   ['unrestScale', 'Unruhe (Stress)', 0, 2, 0.05],
@@ -310,35 +310,46 @@ function toggleModule(m) {
   showFan(m);
 }
 
-function closeModule() {
+function closeModule(keepText = false) {
   openModule = null;
   bubbleEls.forEach((el) => { el.classList.remove('active', 'dimmed'); el.setAttribute('aria-expanded', 'false'); });
   leanState.target = 0;
   fan.hidden = true;
   fan.replaceChildren();
-  say(greeting());
+  showScrim(false);
+  if (!keepText) say(greeting());
 }
 
+// Option list: aligned, wrapping chips below the stage over a dimmed background
 function showFan(m) {
   fan.replaceChildren();
   fan.hidden = false;
-  const n = m.options.length;
-  const spread = 26; // degrees between chips
+  showScrim(true);
   m.options.forEach(([label, effect], i) => {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'chip';
     chip.textContent = label;
-    const angle = m.angle + (i - (n - 1) / 2) * spread;
-    const [x, y] = polar(angle, 27);
-    chip.style.left = `${x}%`; chip.style.top = `${y}%`;
     wireChip(chip, m, label, effect);
     fan.append(chip);
-    const delay = reduced() ? 0 : 40 * i;
+    const delay = reduced() ? 0 : 30 * i;
     setTimeout(() => chip.classList.add('in'), delay);
   });
   fan.querySelector('.chip')?.focus({ preventScroll: true });
 }
+
+const scrim = $('scrim');
+function showScrim(on) {
+  document.body.classList.toggle('focus', on);
+  if (on) {
+    scrim.hidden = false;
+    requestAnimationFrame(() => scrim.classList.add('in'));
+  } else {
+    scrim.classList.remove('in');
+    setTimeout(() => { if (!scrim.classList.contains('in')) scrim.hidden = true; }, reduced() ? 0 : 280);
+  }
+}
+scrim.addEventListener('click', () => closeModule());
 
 function wireChip(chip, m, label, effect) {
   let startX = 0; let startY = 0; let dragging = false;
@@ -384,6 +395,8 @@ function absorb(chip, m, label, effect, fromDrag) {
     addDot(m.color);
     say('Festgehalten.', 1400);
     bubbleEls.get(m.id).classList.remove('pulse');
+    // Close the list after a choice so the wave reaction is visible
+    if (openModule && openModule.id === m.id) setTimeout(() => closeModule(true), reduced() ? 0 : 450);
   };
   if (reduced() || fromDrag) { chip.remove(); done(); return; }
   const from = chip.getBoundingClientRect();
@@ -502,6 +515,11 @@ $('copy').addEventListener('click', async () => {
     const f = $('fallback'); f.hidden = false; f.value = text; f.select();
   }
 });
+
+// Tell the tester when the system setting freezes the motion
+function updateMotionNote() { $('motionNote').hidden = !mediaReduce.matches; }
+mediaReduce.addEventListener('change', updateMotionNote);
+updateMotionNote();
 
 // ---------- Init ----------
 buildLayers();

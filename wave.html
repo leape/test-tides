@@ -35,9 +35,11 @@
         <ellipse id="highlight" cx="-22" cy="-26" rx="18" ry="10" fill="#ffffff" opacity="0.45" transform="rotate(-25 -22 -26)"/>
       </svg>
       <div id="bubbles"></div>
-      <div id="fan" class="fan" hidden></div>
     </div>
+    <div id="fan" class="fan" role="group" aria-labelledby="speech" hidden></div>
+    <div id="scrim" class="scrim" hidden></div>
 
+    <p class="muted motion-note" id="motionNote" role="status" hidden>Dein Gerät hat „Bewegung reduzieren“ aktiviert. Die Welle bleibt deshalb ruhig und ändert nur die Farbe. Zum Testen: Einstellungen → Bedienungshilfen → Bewegung → Bewegung reduzieren aus.</p>
     <div class="today" id="today"><span class="muted">Heute</span> <span id="dots"></span> <span class="muted" id="count">0 Einträge</span></div>
 
     <h2>Stimmungen</h2>
