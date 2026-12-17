@@ -300,8 +300,19 @@ function polar(angleDeg, radiusPct) {
   return [50 + radiusPct * Math.cos(a), 50 + radiusPct * Math.sin(a)];
 }
 
+// Deterministic small offset per module so the ring looks organic but stays tidy
+function jitter(id, range) {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return (((h >>> 0) % 1000) / 1000 - 0.5) * 2 * range;
+}
+
 function buildBubbles() {
-  MODULES.forEach((m) => {
+  const n = MODULES.length;
+  const step = 360 / n;
+  MODULES.forEach((m, i) => {
+    // Evenly spaced around the wave, starting at the top, with a small per-module offset
+    m.angle = -90 + i * step + jitter(m.id, step * 0.1);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'bubble pulse';
@@ -309,10 +320,9 @@ function buildBubbles() {
     if (m.name) b.setAttribute('aria-label', m.name);
     b.style.setProperty('--dot', m.color);
     b.setAttribute('aria-expanded', 'false');
-    // Pills sit on an ellipse: narrower horizontally so wide labels stay inside the stage
     const a = (m.angle * Math.PI) / 180;
-    const x = 50 + 33 * Math.cos(a);
-    const y = 50 + 44 * Math.sin(a);
+    const x = 50 + (34 + jitter(`${m.id}x`, 2)) * Math.cos(a);
+    const y = 50 + (42 + jitter(`${m.id}y`, 2.5)) * Math.sin(a);
     b.style.left = `${x}%`; b.style.top = `${y}%`;
     b.addEventListener('click', (e) => { e.stopPropagation(); toggleModule(m); });
     bubblesEl.append(b);
