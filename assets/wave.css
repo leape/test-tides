@@ -1,0 +1,86 @@
+.wave-page main { padding-bottom: 3rem; }
+
+.speech {
+  margin: 0.75rem auto 0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  text-align: center;
+  transition: opacity 280ms cubic-bezier(.42, 0, .58, 1), transform 280ms cubic-bezier(.42, 0, .58, 1);
+}
+.speech.swap { opacity: 0; transform: translateY(4px); }
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  aspect-ratio: 1 / 1;
+  margin: 0.5rem auto 0;
+}
+
+.wave { position: absolute; inset: 9%; width: 82%; height: 82%; overflow: visible; cursor: pointer; }
+
+.bubble, .chip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: inherit;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition: opacity 280ms cubic-bezier(.42, 0, .58, 1), background 160ms, color 160ms, scale 280ms linear(0, .13 8%, .38 20%, .7 37%, .91 53%, 1.035 72%, 1.025 83%, 1 100%);
+}
+
+.bubble {
+  width: 74px; height: 74px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+  padding: 0.25rem;
+}
+.bubble.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.bubble.dimmed { opacity: 0.35; }
+.bubble.pulse { animation: pulse 2.4s ease-in-out 2; }
+@keyframes pulse { 50% { scale: 1.08; } }
+
+.fan { position: absolute; inset: 0; pointer-events: none; }
+.chip {
+  pointer-events: auto;
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  scale: 0.6;
+  opacity: 0;
+  touch-action: none;
+}
+.chip.in { scale: 1; opacity: 1; }
+.chip.dragging { z-index: 2; box-shadow: 0 6px 16px #0000001f; transition: none; }
+
+.today { display: flex; align-items: center; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+#dots { display: inline-flex; gap: 4px; }
+#dots i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; scale: 0; animation: dot 420ms linear(0, .13 8%, .38 20%, .7 37%, .91 53%, 1.035 72%, 1.025 83%, 1 100%) forwards; }
+@keyframes dot { to { scale: 1; } }
+
+.presets button { font-size: 0.875rem; }
+.presets button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+.controls { margin-top: 1rem; border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.5rem 0.75rem; background: var(--surface); }
+.controls summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.slider { display: grid; grid-template-columns: 7.5rem 1fr 3rem; align-items: center; gap: 0.5rem; margin: 0.25rem 0; font-size: 0.875rem; }
+.slider input { width: 100%; }
+.slider output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.check { display: flex; gap: 0.5rem; align-items: center; min-height: 44px; }
+
+.flyer { position: fixed; z-index: 10; pointer-events: none; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .chip, .speech { transition-duration: 0ms; }
+  .bubble.pulse, #dots i { animation: none; scale: 1; }
+}

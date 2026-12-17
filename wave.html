@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#2f5d62">
+  <title>Welle – Tides Animationskonzept</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/app.css">
+  <link rel="stylesheet" href="assets/wave.css">
+  <script type="module" src="assets/wave.js"></script>
+</head>
+<body class="wave-page">
+  <main>
+    <a class="back" href="./">← Übersicht</a>
+    <h1>Welle</h1>
+    <p class="muted">Animationskonzept für den Startscreen. Bubble antippen, Option wählen oder in die Welle ziehen, Welle antippen. Unten Stimmungen und Regler.</p>
+
+    <p class="speech" id="speech" aria-live="polite">Hey! Wie geht's dir heute?</p>
+
+    <div class="stage" id="stage">
+      <svg id="wave" class="wave" viewBox="-200 -200 400 400" role="img" aria-label="Heute: neutral, ruhig">
+        <defs>
+          <radialGradient id="core" cx="40%" cy="35%" r="75%">
+            <stop id="stop0" offset="0"/>
+            <stop id="stop1" offset="0.55"/>
+            <stop id="stop2" offset="1"/>
+          </radialGradient>
+        </defs>
+        <g id="rings"></g>
+        <g id="layers"></g>
+        <path id="corePath" fill="url(#core)"/>
+        <ellipse id="highlight" cx="-22" cy="-26" rx="18" ry="10" fill="#ffffff" opacity="0.45" transform="rotate(-25 -22 -26)"/>
+      </svg>
+      <div id="bubbles"></div>
+      <div id="fan" class="fan" hidden></div>
+    </div>
+
+    <div class="today" id="today"><span class="muted">Heute</span> <span id="dots"></span> <span class="muted" id="count">0 Einträge</span></div>
+
+    <h2>Stimmungen</h2>
+    <div class="row presets" id="presets"></div>
+
+    <details class="controls" open>
+      <summary>Regler</summary>
+      <div id="sliders"></div>
+      <label class="check"><input type="checkbox" id="reduce"> Bewegung reduzieren simulieren</label>
+      <p class="muted" id="fps">– fps</p>
+      <div class="row">
+        <button type="button" id="copy">Werte kopieren</button>
+        <button type="button" id="reset">Zurücksetzen</button>
+      </div>
+      <textarea id="fallback" hidden aria-label="Werte zum manuellen Kopieren"></textarea>
+    </details>
+  </main>
+</body>
+</html>
