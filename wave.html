@@ -39,7 +39,7 @@
     <div id="fan" class="fan" role="group" aria-labelledby="speech" hidden></div>
     <div id="scrim" class="scrim" hidden></div>
 
-    <p class="muted motion-note" id="motionNote" role="status" hidden>Dein Gerät hat „Bewegung reduzieren“ aktiviert. Die Welle bleibt deshalb ruhig und ändert nur die Farbe. Zum Testen: Einstellungen → Bedienungshilfen → Bewegung → Bewegung reduzieren aus.</p>
+    <p class="muted motion-note" id="motionNote" role="status" hidden>Dein Gerät hat „Bewegung reduzieren“ aktiviert. Die Welle bewegt sich deshalb langsamer und sanfter, ohne Sprünge. Unter „Regler → Bewegung“ kannst du zum Vergleich „voll“ oder „aus“ wählen.</p>
     <div class="today" id="today"><span class="muted">Heute</span> <span id="dots"></span> <span class="muted" id="count">0 Einträge</span></div>
 
     <h2>Stimmungen</h2>
@@ -48,7 +48,13 @@
     <details class="controls" open>
       <summary>Regler</summary>
       <div id="sliders"></div>
-      <label class="check"><input type="checkbox" id="reduce"> Bewegung reduzieren simulieren</label>
+      <label class="check" for="motion">Bewegung</label>
+      <select id="motion" class="motion-select">
+        <option value="system">wie im System</option>
+        <option value="full">voll</option>
+        <option value="reduced">reduziert</option>
+        <option value="off">aus</option>
+      </select>
       <p class="muted" id="fps">– fps</p>
       <div class="row">
         <button type="button" id="copy">Werte kopieren</button>

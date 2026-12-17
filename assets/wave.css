@@ -85,6 +85,7 @@ body.focus .speech, body.focus .bubble.active, body.focus .fan { z-index: 6; }
 .chip.in { opacity: 1; translate: 0 0; }
 .chip.dragging { z-index: 2; box-shadow: 0 6px 16px #0000001f; transition: none; }
 
+.motion-select { font: inherit; min-height: 44px; padding: 0 0.75rem; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--surface); color: var(--fg); }
 .motion-note { max-width: 340px; margin: 0.5rem auto 0; font-size: 0.8125rem; text-align: center; }
 .today { display: flex; align-items: center; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
 #dots { display: inline-flex; gap: 4px; }

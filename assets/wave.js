@@ -83,7 +83,7 @@ const stage = $('stage');
 const bubblesEl = $('bubbles');
 const fan = $('fan');
 const speech = $('speech');
-const reduceBox = $('reduce');
+const motionSelect = $('motion');
 const mediaReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const R = 80; // core radius in SVG units
@@ -160,12 +160,22 @@ let raf = 0;
 let frames = 0;
 let fpsAt = last;
 
-function reduced() { return reduceBox.checked || mediaReduce.matches; }
+// Motion levels: 'full' (everything), 'reduced' (slow, gentle, no jumps or flights), 'off' (static, colour only).
+// 'system' maps prefers-reduced-motion to 'reduced', not to 'off': calm motion stays, abrupt motion goes.
+function motionLevel() {
+  const v = motionSelect.value;
+  if (v !== 'system') return v;
+  return mediaReduce.matches ? 'reduced' : 'full';
+}
+function reduced() { return motionLevel() !== 'full'; }
+const MOTION_FACTOR = { full: { speed: 1, amp: 1, unrest: 1 }, reduced: { speed: 0.35, amp: 0.55, unrest: 0.4 }, off: { speed: 0, amp: 0.4, unrest: 0 } };
 
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  const still = reduced();
+  const level = motionLevel();
+  const still = level !== 'full';
+  const f = MOTION_FACTOR[level];
 
   // Interpolate day state
   const k = 1 - Math.exp(-dt / (base.transitionMs / 4000));
@@ -177,13 +187,17 @@ function frame(now) {
 
   // Motion
   const speed = base.speedBase + base.speedRange * current.energy;
-  if (!still) time += dt * speed;
-  const amp = base.ampBase + base.ampRange * current.energy;
-  const unrest = Math.min(0.6, current.unrest * base.unrestScale);
+  time += dt * speed * f.speed;
+  const amp = (base.ampBase + base.ampRange * current.energy) * f.amp;
+  const unrest = Math.min(0.6, current.unrest * base.unrestScale) * f.unrest;
   const dim = Math.min(0.4, current.dim * base.dimScale);
 
   // Springs
-  if (still) { impulse.x = 0; impulse.v = 0; leanState.strength = 0; } else {
+  if (level === 'reduced') {
+    // No springy kicks, but a slow, half-strength lean towards the tapped bubble
+    impulse.x = 0; impulse.v = 0;
+    leanState.strength += (leanState.target * 0.5 - leanState.strength) * (1 - Math.exp(-dt / 0.6));
+  } else if (still) { impulse.x = 0; impulse.v = 0; leanState.strength = 0; } else {
     const a = -120 * impulse.x - 9 * impulse.v;
     impulse.v += a * dt; impulse.x += impulse.v * dt;
     leanState.strength += (leanState.target - leanState.strength) * (1 - Math.exp(-dt / 0.12));
@@ -205,7 +219,7 @@ function frame(now) {
 
   frames += 1;
   if (now - fpsAt > 1000) {
-    $('fps').textContent = `${Math.round((frames * 1000) / (now - fpsAt))} fps${still ? ' (Bewegung reduziert)' : ''}`;
+    $('fps').textContent = `${Math.round((frames * 1000) / (now - fpsAt))} fps · Bewegung: ${level === 'full' ? 'voll' : level === 'reduced' ? 'reduziert' : 'aus'}`;
     frames = 0; fpsAt = now;
   }
   raf = requestAnimationFrame(frame);
@@ -241,7 +255,8 @@ function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
 
 // ---------- Reactions ----------
 function ripple(color) {
-  if (reduced()) return;
+  const level = motionLevel();
+  if (level === 'off') return;
   const c = document.createElementNS(SVG_NS, 'circle');
   c.setAttribute('r', String(R * 0.9));
   c.setAttribute('fill', 'none');
@@ -250,7 +265,10 @@ function ripple(color) {
   c.style.transformBox = 'fill-box';
   c.style.transformOrigin = 'center';
   ringsG.append(c);
-  c.animate([{ transform: 'scale(1)', opacity: 0.6 }, { transform: 'scale(1.9)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.42,0,.58,1)' })
+  const frames = level === 'reduced'
+    ? [{ transform: 'scale(1)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 0.35, offset: 0.4 }, { transform: 'scale(1.1)', opacity: 0 }]
+    : [{ transform: 'scale(1)', opacity: 0.6 }, { transform: 'scale(1.9)', opacity: 0 }];
+  c.animate(frames, { duration: level === 'reduced' ? 1400 : 900, easing: 'cubic-bezier(.42,0,.58,1)' })
     .finished.then(() => c.remove());
 }
 
@@ -517,7 +535,8 @@ $('copy').addEventListener('click', async () => {
 });
 
 // Tell the tester when the system setting freezes the motion
-function updateMotionNote() { $('motionNote').hidden = !mediaReduce.matches; }
+function updateMotionNote() { $('motionNote').hidden = !(mediaReduce.matches && motionSelect.value === 'system'); }
+motionSelect.addEventListener('change', updateMotionNote);
 mediaReduce.addEventListener('change', updateMotionNote);
 updateMotionNote();
 
