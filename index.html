@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#2f5d62">
+  <title>Tides Gerätetest</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/common.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Tides Gerätetest</h1>
+    <p>Wegwerf-Prototyp. Keine echten Daten, nichts wird gesendet.</p>
+
+    <section aria-labelledby="env-heading">
+      <h2 id="env-heading">Umgebung</h2>
+      <dl id="env"></dl>
+    </section>
+
+    <nav aria-label="Tests">
+      <h2>Tests</h2>
+      <ol class="tests">
+        <li><a href="speech.html">Spracheingabe</a></li>
+        <li><a href="share.html">Teilen und Kopieren</a></li>
+        <li><a href="storage.html">Speicher (Safari vs. installierte App)</a></li>
+      </ol>
+    </nav>
+
+    <section aria-labelledby="flow-heading">
+      <h2 id="flow-heading">Ablauf auf dem iPhone</h2>
+      <ol>
+        <li>In Safari öffnen, alle drei Tests machen. Bei „Speicher“ einen Marker schreiben.</li>
+        <li>Teilen → „Zum Home-Bildschirm“.</li>
+        <li>Die installierte App öffnen, alle drei Tests wiederholen.</li>
+        <li>Pro Test „Ergebnis kopieren“ und in die Notizen einfügen.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#2f5d62">
+  <title>Teilen und Kopieren – Tides Gerätetest</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/share.js"></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← Übersicht</a>
+    <h1>Teilen und Kopieren</h1>
+    <p class="muted">Ein synthetischer Analyse-Prompt in drei Längen. Teilen an ChatGPT, Gemini, Claude und Le Chat und prüfen: Erscheint die App im Teilen-Menü? Landet der Text im Eingabefeld? Kommt er vollständig an? Die letzte Zeile jedes Prompts lautet „ENDE-MARKER“.</p>
+
+    <p class="status" id="support" role="status"></p>
+
+    <fieldset>
+      <legend>Länge</legend>
+      <label><input type="radio" name="size" value="500" checked> kurz (ca. 500 Zeichen)</label><br>
+      <label><input type="radio" name="size" value="5000"> mittel (ca. 5.000)</label><br>
+      <label><input type="radio" name="size" value="30000"> lang (ca. 30.000)</label>
+    </fieldset>
+    <p class="muted" id="length"></p>
+
+    <div class="row">
+      <button type="button" class="primary" id="share">Teilen</button>
+      <button type="button" id="copy-prompt">Kopieren</button>
+    </div>
+
+    <div id="apps" hidden>
+      <p>Kopiert. KI-App öffnen und Text einfügen:</p>
+      <ul>
+        <li><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a></li>
+        <li><a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini</a></li>
+        <li><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a></li>
+        <li><a href="https://chat.mistral.ai/" target="_blank" rel="noopener noreferrer">Le Chat</a></li>
+      </ul>
+      <p class="muted">Prüfen: Öffnet der Link die installierte App oder die Website?</p>
+    </div>
+
+    <details>
+      <summary>Prompt ansehen</summary>
+      <textarea id="prompt" readonly aria-label="Prompt"></textarea>
+    </details>
+
+    <h2>Protokoll</h2>
+    <ul class="log" id="log" aria-live="polite"></ul>
+    <div class="row">
+      <button type="button" id="copy">Ergebnis kopieren</button>
+    </div>
+    <textarea id="fallback" hidden aria-label="Ergebnis zum manuellen Kopieren"></textarea>
+  </main>
+</body>
+</html>

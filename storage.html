@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#2f5d62">
+  <title>Speicher – Tides Gerätetest</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/storage.js"></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← Übersicht</a>
+    <h1>Speicher</h1>
+    <p class="muted">Erst in Safari einen Marker schreiben, dann die App installieren und hier erneut öffnen. Sieht die installierte App den Safari-Marker, teilen sich beide den Speicher.</p>
+
+    <p class="status" id="context" role="status"></p>
+
+    <div class="row">
+      <button type="button" class="primary" id="write">Marker schreiben</button>
+      <button type="button" id="persist">Dauerhaften Speicher anfragen</button>
+      <button type="button" id="clear">Marker löschen</button>
+    </div>
+
+    <h2>Gefundene Marker</h2>
+    <ul id="markers"></ul>
+
+    <h2>Speicherstatus</h2>
+    <dl id="status"></dl>
+
+    <h2>Protokoll</h2>
+    <ul class="log" id="log" aria-live="polite"></ul>
+    <div class="row">
+      <button type="button" id="copy">Ergebnis kopieren</button>
+    </div>
+    <textarea id="fallback" hidden aria-label="Ergebnis zum manuellen Kopieren"></textarea>
+  </main>
+</body>
+</html>

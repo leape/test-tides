@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#2f5d62">
+  <title>Spracheingabe – Tides Gerätetest</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/speech.js"></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← Übersicht</a>
+    <h1>Spracheingabe</h1>
+    <p class="muted">Tippe auf „Aufnahme starten“ und sag z. B.: „Heute leichte Kopfschmerzen und schlecht geschlafen.“ Wenn 5 Sekunden lang nichts passiert, bricht der Test ab.</p>
+
+    <p class="status" id="support" role="status"></p>
+
+    <div class="row">
+      <button type="button" class="primary" id="start">Aufnahme starten</button>
+      <button type="button" id="stop" disabled>Stopp</button>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="local"> nur auf dem Gerät erkennen (falls angeboten)</label>
+    </div>
+
+    <label for="transcript">Erkannter Text</label>
+    <textarea id="transcript" aria-describedby="transcript-hint"></textarea>
+    <p class="muted" id="transcript-hint">Zum Vergleich auch einmal die Diktierfunktion der Tastatur (Mikrofon-Taste) in diesem Feld testen.</p>
+
+    <h2>Protokoll</h2>
+    <ul class="log" id="log" aria-live="polite"></ul>
+
+    <div class="row">
+      <button type="button" id="copy">Ergebnis kopieren</button>
+    </div>
+    <textarea id="fallback" hidden aria-label="Ergebnis zum manuellen Kopieren"></textarea>
+  </main>
+</body>
+</html>
